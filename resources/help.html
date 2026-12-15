@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 780px;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      color: #1e293b;
+      padding: 24px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    h1 { font-size: 24px; margin-bottom: 6px; color: #0f172a; }
+    .sub { font-size: 13px; color: #64748b; margin-bottom: 18px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .cmd { font-weight: 700; color: #2563eb; font-size: 14px; }
+    .desc { color: #475569; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card" {{scaleStyle}}>
+    <h1>meme-rs-plugin 使用指南</h1>
+    <div class="sub">后端 meme-generator-rs v{{version}} · 已加载 {{total}} 个表情</div>
+    <div class="row"><span class="cmd">{{prefix}}关键词 [@某人] [图片] [文字1/文字2]</span><span class="desc">触发表情生成，支持引用消息图/头像</span></div>
+    <div class="row"><span class="cmd">{{prefix}}关键词 #参数 值 / --参数 值</span><span class="desc">向支持选项的表情传递参数</span></div>
+    <div class="row"><span class="cmd">#表情列表</span><span class="desc">查看全部可用表情与类型标记</span></div>
+    <div class="row"><span class="cmd">#表情搜索 关键词</span><span class="desc">按名称、别名或标签检索表情</span></div>
+    <div class="row"><span class="cmd">#表情详情 关键词</span><span class="desc">查看参数说明、别名与效果预览图</span></div>
+    <div class="row"><span class="cmd">#随机表情</span><span class="desc">随机挑选一个可用表情并生成</span></div>
+    <div class="row"><span class="cmd">#表情统计 / #表情版本</span><span class="desc">查看调用排行或后端版本信息</span></div>
+    <div class="row"><span class="cmd">#表情更新</span><span class="desc">主人命令：重载配置并刷新表情库</span></div>
+  </div>
+</body>
+</html>

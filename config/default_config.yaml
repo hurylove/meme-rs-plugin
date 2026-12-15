@@ -1,0 +1,56 @@
+# meme-rs-plugin 默认配置（请勿直接修改此文件，自定义请编辑 config/config.yaml）
+server:
+  # meme-generator-rs HTTP 服务地址
+  url: "http://127.0.0.1:2233"
+  # 单次请求超时（毫秒）
+  timeout: 15000
+  # GET 请求重试次数
+  retry: 2
+
+meme:
+  # 是否启用表情生成功能
+  enable: true
+  # 是否强制以 # 开头触发表情（推荐开启，避免日常聊天误触发）
+  forceSharp: true
+  # 是否以引用回复形式发送生成的表情
+  reply: false
+  # 无文字输入且需要文字时，是否优先使用目标/发送者昵称
+  userName: false
+  # 是否提取消息中的图片
+  imagesInMessage: true
+  # 是否提取引用消息中的图片（或被引用消息发送者头像）
+  quotedImages: true
+  # 生成失败时是否回复错误提示
+  errorReply: true
+  # 是否在本地缓存 QQ 头像
+  cacheAvatar: true
+  # QQ 头像本地缓存有效期（秒）
+  cacheTtlSeconds: 3600
+
+access:
+  # 是否启用用户黑白名单
+  enable: false
+  # 名单模式: 0 = 白名单, 1 = 黑名单
+  mode: 0
+  userWhiteList: []
+  userBlackList: []
+  # 是否启用插件侧表情禁用列表（支持 key 或关键词）
+  blackListEnable: false
+  blackList: []
+
+protect:
+  # 是否开启表情保护（反制对保护对象触发的表情）
+  enable: false
+  master: true
+  userEnable: false
+  user: []
+  list:
+    - 撅
+
+render:
+  # 渲染缩放百分比 (50 ~ 200)
+  renderScale: 100
+
+stat:
+  # 是否记录表情调用统计
+  enable: true

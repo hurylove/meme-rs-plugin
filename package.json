@@ -1,0 +1,13 @@
+{
+  "name": "meme-rs-plugin",
+  "version": "1.0.0",
+  "description": "TRSS-Yunzai plugin adapted for MemeCrafters/meme-generator-rs HTTP API",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}
