@@ -5,81 +5,86 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 1120px;
+      width: 760px;
       font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
       background: linear-gradient(135deg, #f4f7fb 0%, #e9eef7 100%);
       color: #1f2937;
-      padding: 24px;
+      padding: 18px;
     }
     .container {
       background: #ffffff;
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px;
       box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
     }
     .header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding-bottom: 16px;
+      align-items: flex-end;
+      padding-bottom: 12px;
       border-bottom: 2px solid #e5e7eb;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .title { font-size: 26px; font-weight: 700; color: #111827; }
     .meta { font-size: 14px; color: #4b5563; margin-top: 4px; }
-    .legend { display: flex; gap: 10px; font-size: 13px; color: #4b5563; }
+    .legend { display: flex; gap: 8px; font-size: 13px; color: #4b5563; }
     .badge {
       display: inline-block;
       padding: 1px 6px;
       border-radius: 6px;
       font-size: 11px;
-      font-weight: 600;
-      margin-left: 4px;
+      font-weight: 700;
+      margin-left: 3px;
     }
     .b-img { background: #dbeafe; color: #1d4ed8; }
     .b-txt { background: #dcfce7; color: #15803d; }
     .b-opt { background: #fef3c7; color: #b45309; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
     .item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
+      padding: 8px 10px;
+      min-height: 44px;
+      font-size: 16px;
     }
     .item-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .idx { color: #9ca3af; font-size: 11px; flex-shrink: 0; }
-    .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .idx { color: #94a3b8; font-size: 11px; flex-shrink: 0; min-width: 20px; }
+    .name-wrap { min-width: 0; }
+    .name { font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .badges { flex-shrink: 0; display: flex; align-items: center; }
     .footer {
-      margin-top: 16px;
-      padding-top: 12px;
+      margin-top: 14px;
+      padding-top: 10px;
       border-top: 1px solid #e5e7eb;
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
-      color: #6b7280;
+      align-items: center;
+      font-size: 13px;
+      color: #64748b;
     }
+    .pager { font-weight: 700; color: #334155; font-size: 14px; }
+    .hint { color: #64748b; }
   </style>
 </head>
 <body>
-  <div class="container" {{scaleStyle}}>
+  <div class="container" style="{{scaleStyle}}">
     <div class="header">
       <div>
         <div class="title">表情包列表</div>
-        <div class="meta">共收录 {{total}} 个表情 · meme-generator-rs v{{version}}</div>
+        <div class="meta">共 {{total}} 个表情 · 第 {{page}} / {{totalPages}} 页 · meme-generator-rs v{{version}}</div>
       </div>
       <div class="legend">
-        <span><span class="badge b-img">图</span> 需图片/头像</span>
-        <span><span class="badge b-txt">文</span> 需文字</span>
-        <span><span class="badge b-opt">参</span> 含参数</span>
+        <span><span class="badge b-img">图</span>图片</span>
+        <span><span class="badge b-txt">文</span>文字</span>
+        <span><span class="badge b-opt">参</span>参数</span>
       </div>
     </div>
     <div class="grid">
@@ -98,8 +103,8 @@
       {{/each}}
     </div>
     <div class="footer">
-      <span>发送 {{if forceSharp}}#{{/if}}表情关键词 触发生成 · 发送 #表情详情 关键词 查看参数与预览</span>
-      <span>meme-rs-plugin</span>
+      <span class="pager">第 {{page}} / {{totalPages}} 页{{if hasPrev}} · 上一页 #表情列表 {{prevPage}}{{/if}}{{if hasNext}} · 下一页 #表情列表 {{nextPage}}{{/if}}</span>
+      <span class="hint">发送关键词{{if forceSharp}}（需带 #）{{/if}}生成 · #表情搜索 关键词 快速查找</span>
     </div>
   </div>
 </body>

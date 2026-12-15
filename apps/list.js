@@ -1,17 +1,14 @@
 import { checkUserAccess } from '../models/generator.js'
 import { getConfig } from '../models/config.js'
+import { resolveListPage } from '../models/list-pager.js'
 import { renderTemplate } from '../models/render.js'
 import { onRegistryRefresh, registry } from '../models/runtime.js'
 
-const listCache = {
-  signature: '',
-  img: null,
-  count: 0
-}
+const listCache = new Map()
+const MAX_CACHE_ENTRIES = 30
 
 onRegistryRefresh(() => {
-  listCache.signature = ''
-  listCache.img = null
+  listCache.clear()
 })
 
 export class MemeList extends plugin {
@@ -23,7 +20,7 @@ export class MemeList extends plugin {
       priority: -1000,
       rule: [
         {
-          reg: /^#?(?:表情|meme)(?:列表|大全)$/i,
+          reg: /^#?(?:表情|meme)(?:列表|大全)(?:\s*(\d+))?$/i,
           fnc: 'list'
         }
       ]
@@ -47,22 +44,23 @@ export class MemeList extends plugin {
       return Array.isArray(info.keywords) && info.keywords.length > 0
     })
 
-    const signature = `${registry.version}:${visibleInfos.map((i) => i.key).join(',')}`
-    if (listCache.signature === signature && listCache.img) {
-      await e.reply(listCache.img)
-      return true
-    }
+    const match = (e.msg || '').trim().match(this.rule[0].reg)
+    const requestedPage = match?.[1]
+    const pageSize = Number(cfg.render?.listPageSize) || 48
+    const paging = resolveListPage(requestedPage, visibleInfos.length, pageSize)
 
-    const memeList = visibleInfos.map((info, idx) => {
+    const pageInfos = visibleInfos.slice(paging.start, paging.end)
+    const memeList = pageInfos.map((info, idx) => {
       const p = info.params || {}
       const tags = []
       if ((p.min_images || 0) > 0) tags.push('图')
       if ((p.min_texts || 0) > 0) tags.push('文')
       if (Array.isArray(p.options) && p.options.length > 0) tags.push('参')
       return {
-        index: idx + 1,
+        index: paging.start + idx + 1,
         key: info.key,
         name: info.keywords[0],
+        aliases: (info.keywords || []).slice(1, 3).join(' / '),
         hasImg: (p.min_images || 0) > 0,
         hasText: (p.min_texts || 0) > 0,
         hasOpt: Array.isArray(p.options) && p.options.length > 0,
@@ -70,23 +68,39 @@ export class MemeList extends plugin {
       }
     })
 
+    const signature = `${registry.version}:${paging.page}:${pageSize}:${memeList.map((m) => m.key).join(',')}`
+    const cached = listCache.get(signature)
+    if (cached) {
+      await e.reply(cached)
+      return true
+    }
+
     const img = await renderTemplate('list', {
       memeList,
-      total: memeList.length,
+      total: visibleInfos.length,
+      page: paging.page,
+      totalPages: paging.totalPages,
+      pageSize: paging.pageSize,
+      hasPrev: paging.hasPrev,
+      hasNext: paging.hasNext,
+      prevPage: paging.prevPage,
+      nextPage: paging.nextPage,
       version: registry.version || '0.2.3',
       forceSharp: Boolean(cfg.meme?.forceSharp)
     })
 
     if (img) {
-      listCache.signature = signature
-      listCache.img = img
-      listCache.count = memeList.length
+      if (listCache.size >= MAX_CACHE_ENTRIES) {
+        const oldestKey = listCache.keys().next().value
+        listCache.delete(oldestKey)
+      }
+      listCache.set(signature, img)
       await e.reply(img)
       return true
     }
 
-    const previewNames = memeList.slice(0, 60).map((m) => m.name).join('、')
-    await e.reply(`当前共收录 ${memeList.length} 个表情 (v${registry.version || '?'}):\n${previewNames}${memeList.length > 60 ? '\n...(可使用 #表情搜索 关键词 查找)' : ''}`, true)
+    const pageNames = memeList.map((m) => m.name).join('、')
+    await e.reply(`表情列表 (第 ${paging.page}/${paging.totalPages} 页 · 共 ${visibleInfos.length} 个 · v${registry.version || '?'}):\n${pageNames}${paging.hasNext ? `\n...发送 #表情列表 ${paging.nextPage} 查看下一页` : ''}`, true)
     return true
   }
 }

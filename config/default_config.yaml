@@ -50,6 +50,8 @@ protect:
 render:
   # 渲染缩放百分比 (50 ~ 200)
   renderScale: 100
+  # 表情列表每页显示数量（每页 3 列网格，过多会导致字太小）
+  listPageSize: 48
 
 stat:
   # 是否记录表情调用统计
